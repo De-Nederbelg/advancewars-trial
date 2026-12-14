@@ -9,6 +9,14 @@ Follows the recomp house style shared with snesrecomp, lynxrecomp, xboxrecomp,
 ps3recomp and pcrecomp: the toolkit lives in its own repo, generated code is
 never committed, and every build runs headless.
 
+## Local toolchain update
+
+This copy adds a standalone developer-toolchain check/repair and makes the
+first stage of Setup.cmd more reliable. See
+[TOOLCHAIN-UPDATE.md](TOOLCHAIN-UPDATE.md) for the exact changes and how to
+verify the Windows environment. The upstream game compatibility status
+below is unchanged.
+
 ## Status
 
 **Alpha.** The game runs through the menus and plays Field Training's first
@@ -56,6 +64,11 @@ bundles it.
 
 ### Quick start
 
+Optionally run **`Check-Toolchain.cmd`** first to check the compiler, linker
+and SDL2 with a small, game-independent native program. This check does
+not start the game or use a ROM. If tools are missing, use
+`Repair-Toolchain.cmd` to review the offered installations.
+
 1. Download this repo (Code > Download ZIP) and unzip it, or clone it.
 2. Double-click **`Setup.cmd`**. It checks for Visual Studio 2022 (C++), CMake,
    git and SDL2, and offers to install what's missing (Visual Studio you install
@@ -69,7 +82,7 @@ bundles it.
 ### Step by step
 
 1. Prerequisites: Visual Studio 2022 or its Build Tools with *Desktop
-   development with C++*; CMake 3.16+; git; and SDL2 from vcpkg:
+   development with C++*; CMake 3.21+ (needed by the Visual Studio 2022 generator); git; and SDL2 from vcpkg:
    ```
    git clone https://github.com/microsoft/vcpkg C:\vcpkg
    C:\vcpkg\bootstrap-vcpkg.bat

@@ -6,7 +6,7 @@
 # your Advance Wars ROM and copies it to game\aw.gba, runs build.cmd, and leaves
 # a launcher. Each step is skipped when its output already exists (-Force redoes
 # them). Everything it does goes to setup.log. Your ROM stays on this machine.
-param([switch]$Force, [string]$Rom = "")
+param([switch]$Force, [string]$Rom = "", [string]$VcpkgRoot = "", [switch]$VerifyToolchain)
 
 $ErrorActionPreference = 'Stop'
 $Root = Split-Path -Parent $PSScriptRoot
@@ -22,10 +22,6 @@ function Fail($t) {
   Say ""; Say "Setup stopped: $t" 'Red'
   Say "The details are in $Log. Fix that and run Setup.cmd again; finished steps are skipped." 'Yellow'
   Read-Host "Press Enter to close" | Out-Null; exit 1
-}
-function Ask($q) { $a = Read-Host "$q [Y/n]"; return -not ($a -match '^[nN]') }   # Enter = yes
-function Refresh-Path {
-  $env:Path = [Environment]::GetEnvironmentVariable('Path', 'Machine') + ';' + [Environment]::GetEnvironmentVariable('Path', 'User')
 }
 # Run a program with its output in the log. Windows PowerShell turns a native
 # program's stderr into errors, so 'Stop' is off while it runs.
@@ -49,41 +45,16 @@ Say "You need your own Advance Wars (USA) (Rev 1) ROM. It is not downloaded or s
 Say "The first build takes a few minutes."
 
 # ---------------------------------------------------------------- tools
-Step 1 "Checking the tools the build needs"
-if (-not (Get-Command git -ErrorAction SilentlyContinue)) {
-  Say "  git is not installed."
-  if (-not (Ask "  Install Git for Windows now (winget, about 60 MB)?")) { Fail "git is required." }
-  Exec @('winget', 'install', '-e', '--id', 'Git.Git', '--accept-package-agreements', '--accept-source-agreements') | Out-Null
-  Refresh-Path
-  if (-not (Get-Command git -ErrorAction SilentlyContinue)) { Fail "git installed, but Windows has not picked it up yet: close this window and run Setup.cmd again." }
+Step 1 "Checking the native Windows C/SDL2 toolchain"
+try {
+  Import-Module (Join-Path $PSScriptRoot 'native-toolchain.psm1') -Force -ErrorAction Stop
+  $toolchain = Invoke-NativeToolchain -Mode Install -VcpkgRoot $VcpkgRoot -LogPath $Log -SmokeTest:$VerifyToolchain
+  if (-not $toolchain.Ready) {
+    Fail "The native toolchain is not ready. Use Check-Toolchain.cmd or Repair-Toolchain.cmd, and check setup.log."
+  }
+} catch {
+  Fail ("Toolchain check failed: " + $_.Exception.Message)
 }
-# Visual Studio is several GB with its own installer, so say what to install.
-$vswhere = Join-Path ${env:ProgramFiles(x86)} 'Microsoft Visual Studio\Installer\vswhere.exe'
-$vs = if (Test-Path $vswhere) { (& $vswhere -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath) } else { $null }
-if (-not $vs) { Fail "Visual Studio 2022 (or its Build Tools) with 'Desktop development with C++' is needed. Install it, then run Setup.cmd again." }
-Say "  Visual Studio: $vs"
-if (-not (Get-Command cmake -ErrorAction SilentlyContinue)) {
-  Say "  cmake is not installed."
-  if (-not (Ask "  Install CMake now (winget, about 30 MB)?")) { Fail "cmake is required." }
-  Exec @('winget', 'install', '-e', '--id', 'Kitware.CMake', '--accept-package-agreements', '--accept-source-agreements') | Out-Null
-  Refresh-Path
-  if (-not (Get-Command cmake -ErrorAction SilentlyContinue)) { Fail "cmake installed, but Windows has not picked it up yet: close this window and run Setup.cmd again." }
-}
-# SDL2 through vcpkg (build.cmd reads VCPKG_ROOT, default C:\vcpkg)
-$vcpkg = if ($env:VCPKG_ROOT) { $env:VCPKG_ROOT } elseif (Test-Path 'C:\vcpkg\vcpkg.exe') { 'C:\vcpkg' } else { Join-Path $env:USERPROFILE 'vcpkg' }
-if (-not (Test-Path (Join-Path $vcpkg 'vcpkg.exe'))) {
-  Say "  vcpkg (used for SDL2) is not at $vcpkg."
-  if (-not (Ask "  Download and bootstrap vcpkg there now (git, about 200 MB)?")) { Fail "SDL2 is required; install vcpkg and set VCPKG_ROOT." }
-  Run "Cloning vcpkg" @('git', 'clone', '--depth', '1', 'https://github.com/microsoft/vcpkg', $vcpkg)
-  Run "Bootstrapping vcpkg" @('cmd', '/c', (Join-Path $vcpkg 'bootstrap-vcpkg.bat'), '-disableMetrics')
-}
-if (-not (Test-Path (Join-Path $vcpkg 'installed\x64-windows\bin\SDL2.dll'))) {
-  Say "  SDL2 is not installed in vcpkg."
-  if (-not (Ask "  Build SDL2 with vcpkg now (a few minutes)?")) { Fail "SDL2 is required." }
-  Run "Installing SDL2" @((Join-Path $vcpkg 'vcpkg.exe'), 'install', 'sdl2:x64-windows')
-}
-$env:VCPKG_ROOT = $vcpkg
-Say "  vcpkg: $vcpkg"
 
 # ---------------------------------------------------------------- toolkit
 Step 2 "Fetching the gbarecomp toolkit (ext\gbarecomp)"

@@ -6,6 +6,9 @@
 *.sav
 *.eep
 
+
+
+.vs/
 # Generated C from the ROM - the tool ships, the output doesn't
 build/
 gen/

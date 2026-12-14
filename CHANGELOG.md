@@ -3,6 +3,18 @@
 All notable changes to this project. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
 versions follow SemVer once the first one is tagged.
 
+## Local toolchain update (not an upstream release)
+
+- Improved Windows developer-tool checks: VS 2022 version range, CMake
+  3.21+, existing Git/CMake discovery, and non-destructive vcpkg handling.
+- Verifies SDL2 runtime, development headers, import library, and CMake
+  package configuration rather than only a DLL.
+- Separate check/repair entry points and an isolated native C/SDL2 test.
+- Setup accepts a custom vcpkg location and can run the same optional
+  developer compatibility test.
+- The original game-related source, ROM handling, translator configuration,
+  build process, tests, and compatibility status are otherwise unchanged.
+
 ## [Unreleased]
 
 ### Added
