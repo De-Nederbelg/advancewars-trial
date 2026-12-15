@@ -1,0 +1,40 @@
+{
+  "schema": 1,
+  "inspectiedatum": "2026-12-15",
+  "opmerking": "Herkomst en identiteit van aangeleverde projectarchieven. Alleen documentatie en verwijzingen zijn toegevoegd; geen archief- of spelinhoud overgenomen.",
+  "bronnen": [
+    {
+      "bestandsnaam": "AW-Recompiled-main.zip",
+      "bytes": 14191005,
+      "sha256": "6670c781ece85b6b0eca253707b9eb7493903f41592611378b3394bf17ad74da",
+      "bestanden_in_archief": 2510,
+      "bron_url": "https://github.com/sergiomanzur/AW-Recompiled",
+      "rol": "bronproject",
+      "licentievermelding": "MIT voor eigen code volgens LICENSE; third-party-licenties afzonderlijk",
+      "bevinding": "C/C++20, Rust-bridge, mGBA en tools",
+      "archief_meegeleverd": false
+    },
+    {
+      "bestandsnaam": "advance-wars-v0.1b-windows.zip",
+      "bytes": 610571,
+      "sha256": "9e8eba030c3e9f44af9bac42ac8af4e9998243cc7dfc36fed03ab72c099cfe86",
+      "bestanden_in_archief": 4,
+      "bron_url": "https://github.com/sergiomanzur/AW-Recompiled/releases",
+      "rol": "prebuilt Windows x64-release",
+      "licentievermelding": "MIT-vermelding in de bijgeleverde LICENSE",
+      "bevinding": "PE x64-executable, config.ini, README en LICENSE; geen ontwikkelcompiler",
+      "archief_meegeleverd": false
+    },
+    {
+      "bestandsnaam": "aw2bhr-main.zip",
+      "bytes": 827525,
+      "sha256": "cc6a8c2e3432f118e4c201eae94de8962e0208e21a8d7b1effe1e2be15b7cb63",
+      "bestanden_in_archief": 29,
+      "bron_url": "https://github.com/Eebit/aw2bhr",
+      "rol": "GBA-decompilatiereferentie",
+      "licentievermelding": "geen afzonderlijk LICENSE-bestand in aangeleverd archief",
+      "bevinding": "C en ARM-assembly; uitvoer volgens documentatie GBA-ROM, geen Windows-app",
+      "archief_meegeleverd": false
+    }
+  ]
+}

@@ -1,0 +1,80 @@
+name: Ontwikkelcontroles
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+# Geen schrijfrechten, secrets, release-publicatie of gamecompilatie.
+permissions:
+  contents: read
+
+jobs:
+  repository-en-portable-compiler:
+    name: Repository en onafhankelijke C/C++-proef
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Alleen de repository ophalen
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          submodules: false
+      - name: Controleer gevolgde bestandspaden
+        run: python3 tools/check_repository.py
+      - name: Test de repositorycontrole met synthetische fixtures
+        run: python3 -m unittest discover -s tests -p test_repository_check.py -v
+      - name: Compileer en voer de algemene GCC-proef uit
+        run: bash examples/native-compiler-check/check.sh gcc --direct
+      - name: Aanvullende generieke Clang- en CMake-proeven indien aanwezig
+        shell: bash
+        run: |
+          if command -v clang >/dev/null && command -v clang++ >/dev/null; then
+            bash examples/native-compiler-check/check.sh clang --direct
+          else
+            echo "SKIP: Clang is niet aanwezig op de runner."
+          fi
+          if command -v cmake >/dev/null && command -v ninja >/dev/null && command -v ctest >/dev/null; then
+            bash examples/native-compiler-check/check.sh gcc --cmake
+          else
+            echo "SKIP: CMake/Ninja/CTest is niet volledig aanwezig."
+          fi
+
+  powershell:
+    name: Windows PowerShell-installatiehelper
+    runs-on: windows-latest
+    timeout-minutes: 8
+    steps:
+      - name: Alleen de repository ophalen
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          submodules: false
+      - name: Parseer PowerShell-bestanden
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $paths = @(
+            'tools/native-toolchain.psm1',
+            'tools/check-toolchain.ps1',
+            'tools/setup.ps1',
+            'tests/test-toolchain.ps1'
+          )
+          foreach ($path in $paths) {
+            $tokens = $null
+            $parseErrors = $null
+            [void][System.Management.Automation.Language.Parser]::ParseFile(
+              (Resolve-Path $path).Path, [ref]$tokens, [ref]$parseErrors
+            )
+            if ($parseErrors.Count -gt 0) {
+              $parseErrors | ForEach-Object { Write-Host $_.Message }
+              throw "PowerShell-syntaxfout: $path"
+            }
+            Write-Host "OK: $path"
+          }
+      - name: Test de algemene installatiehelper zonder ROM of downloads
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          .\tests\test-toolchain.ps1

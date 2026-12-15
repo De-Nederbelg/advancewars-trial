@@ -1,19 +1,34 @@
 # Changelog
 
-All notable changes to this project. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
-versions follow SemVer once the first one is tagged.
+De lokale updates van deze fork worden hieronder in het Nederlands bijgehouden. De oorspronkelijke upstream-geschiedenis blijft aansluitend ongewijzigd en Engelstalig, zodat duidelijk blijft welke verbeteringen lokaal zijn toegevoegd.
 
-## Local toolchain update (not an upstream release)
+## 2026-12-15 — Onderzoeks- en documentatiebundel
 
-- Improved Windows developer-tool checks: VS 2022 version range, CMake
-  3.21+, existing Git/CMake discovery, and non-destructive vcpkg handling.
-- Verifies SDL2 runtime, development headers, import library, and CMake
-  package configuration rather than only a DLL.
-- Separate check/repair entry points and an isolated native C/SDL2 test.
-- Setup accepts a custom vcpkg location and can run the same optional
-  developer compatibility test.
-- The original game-related source, ROM handling, translator configuration,
-  build process, tests, and compatibility status are otherwise unchanged.
+### Toegevoegd
+
+- Nederlandstalige README, installatiehandleiding, architectuur, vergelijking, compilerkeuzes, roadmap en bronnenoverzicht.
+- Machineleesbaar bronmanifest met de geanalyseerde archieven en hun SHA-256-waarden.
+- Onafhankelijke C/C++20-compilerproef voor GCC en Clang.
+- Repositorycontrole, unit tests en GitHub Actions-ontwikkelcontroles zonder ROM of gamecompilatie.
+- Bijdragehandleiding met publicatiehygiëne en validatiestatus.
+
+### Behouden
+
+- Oorspronkelijke MIT-licentie, Engelstalige referentie-README en upstream-geschiedenis.
+- Oorspronkelijke spelgerelateerde build/configuratie, testinputs, runtime-afhankelijkheid en bestaande documentatie-afbeeldingen.
+- Geen nieuwe gereconstrueerde spelcode, ROM's, binaries of game-assets toegevoegd.
+
+## 2026-12-15 — Toolchain-update
+
+- Correcte selectie van Visual Studio 2022 en CMake 3.21+.
+- Verbeterde Git/CMake-detectie zonder verlies van de proces-PATH.
+- Niet-destructieve controle op vcpkg en op de SDL2-development-bestanden.
+- Aparte check/repair en optionele onafhankelijke C/SDL2-compileertest.
+- Git-fout rond vergrendelde Visual Studio-cache opgelost door `.vs/` te negeren.
+
+Deze lokale wijzigingen verbeteren het ontwikkelproces. Ze zijn geen gameplayrelease.
+
+## Oorspronkelijke upstream-geschiedenis
 
 ## [Unreleased]
 

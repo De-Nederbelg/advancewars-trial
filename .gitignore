@@ -6,9 +6,6 @@
 *.sav
 *.eep
 
-
-
-.vs/
 # Generated C from the ROM - the tool ships, the output doesn't
 build/
 gen/
@@ -30,6 +27,7 @@ menucover.png
 *.elf
 
 # IDE / OS
+.vs/
 .vscode/
 .idea/
 *.swp
@@ -46,3 +44,48 @@ Advance Wars (recomp).cmd
 
 # netlab drops (builds made on the farm)
 build-farm/
+
+# Extra lokale IDE-, compiler- en testbestanden (niet publiceren)
+*.vsidx
+*.suo
+*.user
+*.userosscache
+*.pdb
+*.dll
+*.lib
+*.a
+*.so
+*.so.*
+*.dylib
+*.exp
+*.ilk
+*.msi
+*.msix
+*.bin
+*.rom
+*.gb
+*.gbc
+*.nds
+*.srm
+*.ss
+*.state
+*.state.*
+*.awr
+*.ppu
+*.ppm
+*.oamlog
+out/
+dist/
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.env
+.env.*
+!.env.example
+!.env.sample
+!.env.template
+*.pfx
+*.p12
+id_rsa
+id_ed25519
